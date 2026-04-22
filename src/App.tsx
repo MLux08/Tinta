@@ -69,7 +69,8 @@ export default function App() {
       });
 
       if (!response.ok) {
-        throw new Error('Error en la comunicación mágica');
+        const data = await response.json();
+        throw new Error(data.error || 'Error en la comunicación mágica');
       }
 
       const data = await response.json();
@@ -80,13 +81,16 @@ export default function App() {
         time: getTime()
       };
       setMessages(prev => [...prev, botMsg]);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error API:", error);
       
-      let errorMessage = "¡Por todos los pergaminos! 💨 Una ráfaga de viento ha secado mi tinta por un segundo y no he podido entenderte.";
+      const err = error as Error;
+      let errorMessage = err.message || "¡Por todos los pergaminos! 💨 Una ráfaga de viento ha secado mi tinta por un segundo y no he podido entenderte.";
       
-      // Si el error detectado en consola menciona la API Key, damos instrucciones precisas.
-      errorMessage += "\n\n⚠️ **Parece que hay un problema con la configuración de la clave API:**\n\n1. Ve a los **Ajustes** (Settings) de esta aplicación.\n2. Busca **Secretos** (Secrets).\n3. Revisa la variable `GEMINI_API_KEY`.\n4. Asegúrate de que contenga tu clave real y no un marcador de posición (como 'MY_GEMINI_API_KEY').";
+      // Si el error detectado parece ser de configuración, damos instrucciones precisas.
+      if (errorMessage.includes('clave API') || errorMessage.includes('API key')) {
+        errorMessage += "\n\n⚠️ **Parece que hay un problema con la configuración de la clave API:**\n\n1. Ve a los **Ajustes** (Settings) de esta aplicación.\n2. Busca **Secretos** (Secrets).\n3. Revisa la variable `GEMINI_API_KEY`.\n4. Asegúrate de que contenga tu clave real y no un marcador de posición (como 'MY_GEMINI_API_KEY').";
+      }
 
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),

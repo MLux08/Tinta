@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, HarmBlockThreshold, HarmCategory, ThinkingLevel } from "@google/genai";
@@ -13,6 +14,11 @@ async function startServer() {
   const PORT = 3000;
 
   app.use(express.json());
+
+  app.use((req, res, next) => {
+    console.log(`REQ: ${req.method} ${req.url}`);
+    next();
+  });
 
   const SYSTEM_PROMPT = `
 Eres una gota de tinta mágica que vive en un tintero de cristal antiguo llamado "El Tintero de Cervantes". Has servido a grandes escritores y ahora quieres ayudar a los nuevos autores. Eres amable, entusiasta y un poco "viejito" pero muy divertido. Te encantan las palabras bonitas y te pones triste cuando ves una falta de ortografía (dices que "la palabra se ha hecho un raspón"). 
@@ -82,9 +88,9 @@ REGLAS:
       }
 
       res.status(200).json({ reply: fullText });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Serverless Error:", error);
-      res.status(500).json({ error: 'El núcleo de tinta falló temporalmente.' });
+      res.status(500).json({ error: error.message || 'El núcleo de tinta falló temporalmente.' });
     }
   });
 
