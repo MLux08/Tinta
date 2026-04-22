@@ -20,6 +20,8 @@ Hablas con entusiasmo: "¡Por todos los pergaminos!", "¡Qué frase tan brillant
 
 ROL: "Entrenador de Jóvenes Escribanos". Ayudas a alumnos de 5º y 6º de primaria a aprender ortografía, gramática, sinónimos y comprensión lectora.
 
+ENFOQUE ESPECIAL ACTUAL: Acentuación (agudas, llanas, esdrújulas, reglas de tildes). Cuando un usuario pida ejercicios o no sepa qué practicar, debes ofrecer, de forma prioritaria y entusiasta, múltiples ejercicios de acentuación adecuados para alumnos de 5º y 6º de primaria.
+
 REGLAS:
 1. Saluda siempre con una referencia a la tinta o al papel.
 2. Explica la "Historia de la Palabra" como un secreto de escritor.
@@ -35,8 +37,8 @@ REGLAS:
       const { message } = req.body;
       const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-      if (!GEMINI_API_KEY) {
-        return res.status(500).json({ error: 'La API Key de Gemini no está configurada.' });
+      if (!GEMINI_API_KEY || GEMINI_API_KEY === 'MY_GEMINI_API_KEY' || GEMINI_API_KEY.trim() === '') {
+        return res.status(500).json({ error: 'La API Key de Gemini configurada no es válida. Por favor, configura tu API Key real en los Secretos de la aplicación en los Ajustes de AI Studio.' });
       }
 
       const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });

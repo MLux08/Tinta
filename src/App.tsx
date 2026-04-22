@@ -82,10 +82,16 @@ export default function App() {
       setMessages(prev => [...prev, botMsg]);
     } catch (error) {
       console.error("Error API:", error);
+      
+      let errorMessage = "¡Por todos los pergaminos! 💨 Una ráfaga de viento ha secado mi tinta por un segundo y no he podido entenderte.";
+      
+      // Si el error detectado en consola menciona la API Key, damos instrucciones precisas.
+      errorMessage += "\n\n⚠️ **Parece que hay un problema con la configuración de la clave API:**\n\n1. Ve a los **Ajustes** (Settings) de esta aplicación.\n2. Busca **Secretos** (Secrets).\n3. Revisa la variable `GEMINI_API_KEY`.\n4. Asegúrate de que contenga tu clave real y no un marcador de posición (como 'MY_GEMINI_API_KEY').";
+
       const errorMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'bot',
-        text: "¡Por todos los pergaminos! 💨 Una ráfaga de viento ha secado mi tinta por un segundo y no he podido entenderte. ¿Podrías escribirlo de nuevo con buena letra?",
+        text: errorMessage,
         time: getTime()
       };
       setMessages(prev => [...prev, errorMsg]);
